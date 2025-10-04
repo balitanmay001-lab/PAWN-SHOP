@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="theme-color" content="#D97706">
+    <title>PawnXchange - Digital Marketplace</title>
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='0.9em' font-size='90'>⚡</text></svg>">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #FEF3C7 0%, #FFF 50%, #F3F4F6 100%);
+            overflow-x: hidden;
+        }
+
+        /* Change YOUR UPI ID HERE */
+        :root {
+            --merchant-upi: "yourname@paytm";
+        }
+
+        .app-container {
+            max-width: 100vw;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Auth Screens */
+        .auth-screen {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .auth-logo {
+            font-size: 80px;
+            margin-bottom: 20px;
+        }
+
+        .auth-title {
+            font-size: 32px;
+            font-weight: bold;
+            color: #D97706;
+            margin-bottom: 10px;
+        }
+
+        .auth-form {
+            width: 100%;
+            max-width: 400px;
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .tab {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            background: #FEF3C7;
+            color: #92400E;
+            cursor: pointer;
+        }
+
+        .tab.active {
+            background: #D97706;
+            color: white;
+        }
+
+        .input {
+            width: 100%;
+            padding: 15px;
+            margin-bottom: 15px;
+            border: 2px solid #FDE68A;
+            border-radius: 12px;
+            font-size: 16px;
+            outline: none;
+        }
+
+        .input:focus {
+            border-color: #D97706;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 16px;
+            border: none;
+            border-radius: 12px;
+            font-size: 18px;
+            font-weight: bold;
+            background: #D97706;
+            color: white;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        .code-box {
+            background: linear-gradient(135deg, #D97706, #B45309);
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .code-text {
+            color: white;
+            font-size: 36px;
+            font-weight: bold;
+            letter-spacing: 10px;
+        }
+
+        /* Main App */
+        .header {
+            background: white;
+            padding: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid #FDE68A;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo-btn {
+            font-size: 36px;
+            background: none;
+            border: none;
+            cursor: pointer;
+        }
+
+        .header-title {
+            font-size: 20px;
+            font-weight: bold;
+            color: #D97706;
+        }
+
+        .sell-btn {
+            background: #D97706;
+            color: white;
+            padding: 8px 16px;
+            border: none;
+            border-radius: 20px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .search-box {
+            padding: 15px;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #FDE68A;
+            border-radius: 12px;
+            font-size: 16px;
+        }
+
+        .categories {
+            display: flex;
+            gap: 10px;
+            padding: 15px;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .category {
+            padding: 10px 20px;
+            border: 2px solid #FDE68A;
+            border-radius: 20px;
+            background: white;
+            white-space: nowrap;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .category.active {
+            background: #D97706;
+            color: white;
+            border-color: #D97706;
+        }
+
+        .products {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+            gap: 15px;
+            padding: 15px;
+        }
+
+        .product-card {
+            background: white;
+            border: 2px solid #FDE68A;
+            border-radius: 20px;
+            overflow: hidden;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .product-card:active {
+            transform: scale(0.95);
+        }
+
+        .product-image {
+            background: linear-gradient(135deg, #FEF3C7, #FDE68A);
+            height: 120px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 50px;
+            position: relative;
+        }
+
+        .condition-badge {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            background: white;
+            padding: 4px 8px;
+            border-radius: 10px;
+            font-size: 10px;
+            font-weight: bold;
+            color: #16A34A;
+        }
+
+        .product-info {
+            padding: 12px;
+        }
+
+        .product-name {
+            font-size: 14px;
+            font-weight: bold;
+            margin-bottom: 5px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .product-seller {
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 10px;
+        }
+
+        .price-tag {
+            background: #16A34A;
+            color: white;
+            padding: 8px;
+            border-radius: 8px;
+            text-align: center;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        .buy-btn {
+            width: 100%;
+            padding: 10px;
+            background: #D97706;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            align-items: flex-end;
+        }
+
+        .modal.show {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            width: 100%;
+            max-height: 90vh;
+            border-radius: 20px 20px 0 0;
+            padding: 20px;
+            overflow-y: auto;
+            animation: slideUp 0.3s;
+        }
+
+        @keyframes slideUp {
+            from { transform: translateY(100%); }
+            to { transform: translateY(0); }
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .modal-title {
+            font-size: 24px;
+            font-weight: bold;
+            color: #D97706;
+        }
+
+        .close-btn {
+            font-size: 30px;
+            background: none;
+            border: none;
+            color: #666;
+            cursor: pointer;
+        }
+
+        .wallet-balance {
+            background: linear-gradient(135deg, #FEF3C7, #FDE68A);
+            padding: 25px;
+            border-radius: 15px;
+            text-align: center;
+            margin-bottom: 20px;
+            border: 2px solid #D97706;
+        }
+
+        .balance-amount {
+            font-size: 48px;
+            font-weight: bold;
+            color: #D97706;
+        }
+
+        .quick-amounts {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            margin: 20px 0;
+        }
+
+        .quick-amt {
+            padding: 12px;
+            border: 2px solid #D97706;
+            border-radius: 10px;
+            background: white;
+            font-weight: bold;
+            color: #D97706;
+            cursor: pointer;
+        }
+
+        .payment-methods {
+            display: flex;
+            gap: 10px;
+            margin: 20px 0;
+        }
+
+        .payment-method {
+            flex: 1;
+            padding: 15px;
+            border: 2px solid #FDE68A;
+            border-radius: 12px;
+            background: #FEF3C7;
+            font-weight: bold;
+            cursor: pointer;
+            text-align: center;
+        }
+
+        .payment-method.active {
+            background: #D97706;
+            color: white;
+            border-color: #D97706;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .order-summary {
+            background: linear-gradient(135deg, #FEF3C7, #FDE68A);
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            margin-bottom: 20px;
+            border: 2px solid #D97706;
+        }
+
+        .total-amount {
+            font-size: 36px;
+            font-weight: bold;
+            color: #16A34A;
+            margin: 10px 0;
+        }
+
+        .menu-item {
+            padding: 15px;
+            border-bottom: 1px solid #FDE68A;
+            cursor: pointer;
+        }
+
+        .wallet-menu-item {
+            background: linear-gradient(135deg, #FEF3C7, #FDE68A);
+            padding: 15px;
+            border-radius: 12px;
+            margin-bottom: 10px;
+            border: 2px solid #D97706;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            cursor: pointer;
+        }
+
+        .wallet-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #D97706, #B45309);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: white;
+            font-size: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Auth Screen -->
+        <div id="authScreen" class="auth-screen">
+            <div class="auth-logo">⚡</div>
+            <h1 class="auth-title">PawnXchange</h1>
+            <p style="color: #92400E; margin-bottom: 30px;">Digital Marketplace</p>
+
+            <div class="auth-form">
+                <div class="tabs">
+                    <button class="tab active" onclick="setAuthMode('login')">Login</button>
+                    <button class="tab" onclick="setAuthMode('signup')">Sign Up</button>
+                </div>
+
+                <div id="loginForm">
+                    <input type="email" id="loginEmail" class="input" placeholder="Email" />
+                    <input type="password" id="loginPassword" class="input" placeholder="Password" />
+                    <button class="btn" onclick="handleAuth()">Continue</button>
+                </div>
+
+                <div id="signupForm" class="hidden">
+                    <input type="text" id="signupName" class="input" placeholder="Full Name" />
+                    <input type="email" id="signupEmail" class="input" placeholder="Email" />
+                    <input type="tel" id="signupPhone" class="input" placeholder="+91 Phone Number" />
+                    <input type="password" id="signupPassword" class="input" placeholder="Password" />
+                    <button class="btn" onclick="handleAuth()">Create Account</button>
+                </div>
+
+                <div id="verifyForm" class="hidden">
+                    <h3 style="text-align: center; margin-bottom: 10px;">Verify Email</h3>
+                    <p style="text-align: center; color: #666; margin-bottom: 20px;">Code sent to your email</p>
+                    <div class="code-box">
+                        <p style="color: white; font-size: 12px;">Your Verification Code:</p>
+                        <p class="code-text" id="generatedCode">0000</p>
+                    </div>
+                    <input type="text" id="verifyCode" class="input" placeholder="Enter 4-digit code" maxlength="4" style="text-align: center; font-size: 24px; font-weight: bold; letter-spacing: 10px;" />
+                    <button class="btn" onclick="verifyCode()">Verify & Login</button>
+                    <button class="btn" style="background: transparent; color: #D97706; margin-top: 10px;" onclick="backToAuth()">Back</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main App -->
+        <div id="mainApp" class="hidden">
+            <div class="header">
+                <button class="logo-btn" onclick="toggleUserMenu()">⚡</button>
+                <div class="header-title">PawnXchange</div>
+                <button class="sell-btn">+ Sell</button>
+            </div>
+
+            <div class="search-box">
+                <input type="text" class="search-input" placeholder="Search..." oninput="filterProducts(this.value)" />
+            </div>
+
+            <div class="categories">
+                <button class="category active" onclick="filterCategory('all')">🏪 All</button>
+                <button class="category" onclick="filterCategory('electronics')">💻 Electronics</button>
+                <button class="category" onclick="filterCategory('watches')">⌚ Watches</button>
+                <button class="category" onclick="filterCategory('fashion')">👗 Fashion</button>
+                <button class="category" onclick="filterCategory('instruments')">🎸 Music</button>
+            </div>
+
+            <div class="products" id="productsList"></div>
+        </div>
+
+        <!-- User Menu Modal -->
+        <div id="userMenuModal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <div>
+                        <h2 class="modal-title" id="userName">User</h2>
+                        <p style="color: #666; font-size: 14px;" id="userEmail">email@example.com</p>
+                    </div>
+                    <button class="close-btn" onclick="closeUserMenu()">×</button>
+                </div>
+
+                <div class="wallet-menu-item" onclick="openWallet()">
+                    <div class="wallet-icon">X</div>
+                    <div>
+                        <div style="font-weight: bold;">Wallet</div>
+                        <div style="font-size: 12px; color: #666;"><span id="walletDisplay">0</span> X Coins</div>
+                    </div>
+                </div>
+
+                <div class="menu-item">Account Information</div>
+                <div class="menu-item">Purchased Items (<span id="purchasedCount">0</span>)</div>
+                <div class="menu-item">Payment Methods</div>
+                <div class="menu-item" style="color: #DC2626;" onclick="logout()">Log Out</div>
+            </div>
+        </div>
+
+        <!-- Wallet Modal -->
+        <div id="walletModal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2 class="modal-title">X Coin Wallet</h2>
+                    <button class="close-btn" onclick="closeWallet()">×</button>
+                </div>
+
+                <div class="wallet-balance">
+                    <p style="font-size: 14px; color: #92400E;">Current Balance</p>
+                    <div class="balance-amount" id="walletBalance">0</div>
+                    <p style="font-size: 12px; color: #92400E;">= ₹<span id="walletRupee">0</span></p>
+                </div>
+
+                <input type="number" id="addAmount" class="input" placeholder="Enter amount" />
+
+                <div class="quick-amounts">
+                    <button class="quick-amt" onclick="setAmount(500)">₹500</button>
+                    <button class="quick-amt" onclick="setAmount(1000)">₹1000</button>
+                    <button class="quick-amt" onclick="setAmount(2000)">₹2000</button>
+                    <button class="quick-amt" onclick="setAmount(5000)">₹5000</button>
+                </div>
+
+                <button class="btn" onclick="addMoneyToWallet()">Add via UPI</button>
+                <p style="text-align: center; color: #16A34A; font-size: 12px; margin-top: 10px;">Payment to: <span id="merchantUPI"></span></p>
+            </div>
+        </div>
+
+        <!-- Payment Modal -->
+        <div id="paymentModal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2 class="modal-title">Checkout</h2>
+                    <button class="close-btn" onclick="closePayment()">×</button>
+                </div>
+
+                <div class="order-summary">
+                    <div style="font-size: 50px;" id="paymentItemIcon">💻</div>
+                    <div style="font-weight: bold; font-size: 18px; margin: 10px 0;" id="paymentItemName">Product</div>
+                    <div class="total-amount" id="paymentTotal">₹0</div>
+                    <div style="font-size: 12px; color: #92400E;">(includes 5% platform fee)</div>
+                </div>
+
+                <div class="payment-methods">
+                    <button class="payment-method active" onclick="setPaymentMethod('wallet')">X Wallet</button>
+                    <button class="payment-method" onclick="setPaymentMethod('upi')">UPI</button>
+                </div>
+
+                <div id="insufficientBalance" class="hidden" style="background: #FEE2E2; padding: 15px; border-radius: 12px; margin-bottom: 15px; border: 2px solid #DC2626;">
+                    <p style="color: #DC2626; font-weight: bold; text-align: center; margin-bottom: 10px;">Insufficient Balance!</p>
+                    <button class="btn" style="background: #DC2626;" onclick="closePayment(); openWallet();">Add Money</button>
+                </div>
+
+                <button class="btn" onclick="completePayment()">Pay Now</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // App State
+        let appState = {
+            authMode: 'login',
+            isLoggedIn: false,
+            user: { name: '', email: '', phone: '', purchased: [] },
+            wallet: 0,
+            products: [
+                { id: 1, name: 'MacBook Pro 16"', price: 1899, category: 'electronics', image: '💻', seller: 'TechDeals', condition: 'Excellent' },
+                { id: 2, name: 'Rolex Submariner', price: 8500, category: 'watches', image: '⌚', seller: 'LuxuryTime', condition: 'Like New' },
+                { id: 3, name: 'Gibson Les Paul', price: 2200, category: 'instruments', image: '🎸', seller: 'MusicGear', condition: 'Good' },
+                { id: 4, name: 'Canon EOS R5', price: 3200, category: 'electronics', image: '📷', seller: 'PhotoPro', condition: 'Excellent' },
+                { id: 5, name: 'Louis Vuitton Bag', price: 1450, category: 'fashion', image: '👜', seller: 'FashionHub', condition: 'Very Good' },
+                { id: 6, name: 'PS5 Console', price: 450, category: 'electronics', image: '🎮', seller: 'GamersParadise', condition: 'Excellent' },
+            ],
+            selectedProduct: null,
+            paymentMethod: 'wallet',
+            selectedCategory: 'all',
+            searchQuery: '',
+            generatedCode: '',
+            merchantUPI: 'yourname@paytm' // CHANGE THIS TO YOUR UPI ID
+        };
+
+        // Initialize
+        document.getElementById('merchantUPI').textContent = appState.merchantUPI;
+
+        // Auth Functions
+        function setAuthMode(mode) {
+            appState.authMode = mode;
+            document.querySelectorAll('.tab').forEach((tab, i) => {
+                tab.classList.toggle('active', (i === 0 && mode === 'login') || (i === 1 && mode === 'signup'));
+            });
+            document.getElementById('loginForm').classList.toggle('hidden', mode !== 'login');
+            document.getElementById('signupForm').classList.toggle('hidden', mode !== 'signup');
+        }
+
+        function handleAuth() {
+            const code = String(Math.floor(1000 + Math.random() * 9000));
+            appState.generatedCode = code;
+            document.getElementById('generatedCode').textContent = code;
+            document.getElementById('loginForm').classList.add('hidden');
+            document.getElementById('signupForm').classList.add('hidden');
+            document.getElementById('verifyForm').classList.remove('hidden');
+        }
+
+        function verifyCode() {
+            const entered = document.getElementById('verifyCode').value;
+            if (entered === appState.generatedCode) {
+                const email = appState.authMode === 'login' ? 
+                    document.getElementById('loginEmail').value : 
+                    document.getElementById('signupEmail').value;
+                const name = appState.authMode === 'signup' ? 
+                    document.getElementById('signupName').value : 
+                    email.split('@')[0];
+                const phone = appState.authMode === 'signup' ? 
+                    document.getElementById('signupPhone').value : '';
+
+                appState.user = { name, email, phone, purchased: [] };
+                appState.isLoggedIn = true;
+                
+                document.getElementById('authScreen').classList.add('hidden');
+                document.getElementById('mainApp').classList.remove('hidden');
+                
+                updateUserDisplay();
+                renderProducts();
+            } else {
+                alert('Invalid verification code');
+            }
+        }
+
+        function backToAuth() {
+            document.getElementById('verifyForm').classList.add('hidden');
+            if (appState.authMode === 'login') {
+                document.getElementById('loginForm').classList.remove('hidden');
+            } else {
+                document.getElementById('signupForm').classList.remove('hidden');
+            }
+        }
+
+        function logout() {
+            appState.isLoggedIn = false;
+            appState.user = { name: '', email: '', phone: '', purchased: [] };
+            appState.wallet = 0;
+            closeUserMenu();
+            document.getElementById('mainApp').classList.add('hidden');
+            document.getElementById('authScreen').classList.remove('hidden');
+        }
+
+        // Product Functions
+        function renderProducts() {
+            const container = document.getElementById('productsList');
+            const filtered = appState.products.filter(p => {
+                const categoryMatch = appState.selectedCategory === 'all' || p.category === appState.selectedCategory;
+                const searchMatch = p.name.toLowerCase().includes(appState.searchQuery.toLowerCase());
+                return categoryMatch && searchMatch;
+            });
+
+            container.innerHTML = filtered.map(product => `
+                <div class="product-card" onclick="openPayment(${product.id})">
+                    <div class="product-image">
+                        <div class="condition-badge">${product.condition}</div>
+                        ${product.image}
+                    </div>
+                    <div class="product-info">
+                        <div class="product-name">${product.name}</div>
+                        <div class="product-seller">${product.seller}</div>
+                        <div class="price-tag">₹${(product.price * 83).toLocaleString('en-IN')}</div>
+                        <button class="buy-btn">Buy Now</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function filterCategory(category) {
+            appState.selectedCategory = category;
+            document.querySelectorAll('.category').forEach((btn, i) => {
+                btn.classList.toggle('active', 
+                    (i === 0 && category === 'all') ||
+                    (i === 1 && category === 'electronics') ||
+                    (i === 2 && category === 'watches') ||
+                    (i === 3 && category === 'fashion') ||
+                    (i === 4 && category === 'instruments')
+                );
+            });
+            renderProducts();
+        }
+
+        function filterProducts(query) {
+            appState.searchQuery = query;
+            renderProducts();
+        }
+
+        // Wallet Functions
+        function openWallet() {
+            closeUserMenu();
+            updateWalletDisplay();
+            document.getElementById('walletModal').classList.add('show');
+        }
+
+        function closeWallet() {
+            document.getElementById('walletModal').classList.remove('show');
+        }
+
+        function setAmount(amount) {
+            document.getElementById('addAmount').value = amount;
+        }
+
+        function updateWalletDisplay() {
+            document.getElementById('walletBalance').textContent = appState.wallet.toLocaleString('en-IN');
+            document.getElementById('walletRupee').textContent = appState.wallet.toLocaleString('en-IN');
+            document.getElementById('walletDisplay').textContent = appState.wallet.toLocaleString('en-IN');
+        }
+
+        async function addMoneyToWallet() {
+            const amount = parseInt(document.getElementById('addAmount').value);
+            if (!amount || amount <= 0) {
+                alert('Please enter a valid amount');
+                return;
+            }
+
+            const orderId = `WLT${Date.now()}`;
+            const upiUrl = `upi://pay?pa=${appState.merchantUPI}&pn=PawnXchange&am=${amount}&cu=INR&tn=AddMoney-${orderId}`;
+            
+            window.location.href = upiUrl;
+            
+            setTimeout(() => {
+                if (confirm('Have you completed the payment?')) {
+                    appState.wallet += amount;
+                    updateWalletDisplay();
+                    closeWallet();
+                    alert(`✅ Success!\n₹${amount.toLocaleString('en-IN')} added to wallet\n${amount.toLocaleString('en-IN')} X Coins received`);
+                }
+            }, 3000);
+        }
+
+        // Payment Functions
+        function openPayment(productId) {
+            appState.selectedProduct = appState.products.find(p => p.id === productId);
+            const total = Math.ceil((appState.selectedProduct.price * 83) * 1.05);
+            
+            document.getElementById('paymentItemIcon').textContent = appState.selectedProduct.image;
+            document.getElementById('paymentItemName').textContent = appState.selectedProduct.name;
+            document.getElementById('paymentTotal').textContent = `₹${total.toLocaleString('en-IN')}`;
+            
+            checkBalance();
+            document.getElementById('paymentModal').classList.add('show');
+        }
+
+        function closePayment() {
+            document.getElementById('paymentModal').classList.remove('show');
+        }
+
+        function setPaymentMethod(method) {
+            appState.paymentMethod = method;
+            document.querySelectorAll('.payment-method').forEach((btn, i) => {
+                btn.classList.toggle('active', (i === 0 && method === 'wallet') || (i === 1 && method === 'upi'));
+            });
+            checkBalance();
+        }
+
+        function checkBalance() {
+            const total = Math.ceil((appState.selectedProduct.price * 83) * 1.05);
+            const insufficient = appState.paymentMethod === 'wallet' && app
